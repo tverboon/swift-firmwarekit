@@ -1,7 +1,8 @@
 import CESP
 import FirmwareKit
 
-/// Stops the program if an ESP-IDF call failed. Use it only for errors we cannot recover from.
+/// Stops the program if an ESP-IDF call failed. Use it only for errors that the
+/// program cannot recover from.
 public func check(_ result: esp_err_t, _ call: StaticString) {
   if result != ESP_OK {
     fail("\(call): \(String(cString: esp_err_to_name(result)))")

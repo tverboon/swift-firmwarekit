@@ -2,6 +2,9 @@ import CESP
 import FirmwareKit
 
 /// Tasks, queues and locks from FreeRTOS, the small operating system in ESP-IDF.
+///
+/// ESP-IDF's watchdog reports a blocked system if one background job calculates for more than
+/// 5 seconds, so split such a job.
 public final class ESPTaskDriver: TaskDriver {
   /// ESP-IDF runs `app_main` on a task with this name. A task handle can be used from any task.
   nonisolated(unsafe) private let mainTask = xTaskGetHandle("main")

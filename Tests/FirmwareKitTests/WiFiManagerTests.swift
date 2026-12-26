@@ -225,7 +225,7 @@ struct WiFiManagerTests {
     }
   }
 
-  // MARK: - Mistakes in our own code
+  // MARK: - Mistakes in the program
 
   @Test(arguments: [(1, 8), (32, 63)])
   func acceptsTheLimits(nameLength: Int, passwordLength: Int) {
@@ -261,19 +261,5 @@ extension FakeWiFiDriver {
     case .connected: if !isLucky { drop(.signalLost) }
     case .disconnecting: drop()
     }
-  }
-}
-
-private struct SeededRandom: RandomNumberGenerator {
-  private var state: UInt64
-  init(seed: UInt64) { state = seed }
-
-  /// SplitMix64
-  mutating func next() -> UInt64 {
-    state &+= 0x9E37_79B9_7F4A_7C15
-    var value = state
-    value = (value ^ (value >> 30)) &* 0xBF58_476D_1CE4_E5B9
-    value = (value ^ (value >> 27)) &* 0x94D0_49BB_1331_11EB
-    return value ^ (value >> 31)
   }
 }

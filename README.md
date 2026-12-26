@@ -75,11 +75,11 @@ dependencies:
   FirmwareKit:
     git: https://github.com/tverboon/swift-firmwarekit.git
     path: Sources/FirmwareKit
-    version: "0.1.0"
+    version: "0.2.0"
   FirmwareKitESP:
     git: https://github.com/tverboon/swift-firmwarekit.git
     path: Sources/FirmwareKitESP
-    version: "0.1.0"
+    version: "0.2.0"
 ```
 
 **`main/CMakeLists.txt`**
@@ -135,7 +135,7 @@ idf.py -p <port> flash monitor
 `FirmwareKit` is a normal Swift package. An app can use the same `BluetoothValue` types as the board:
 
 ```swift
-.package(url: "https://github.com/tverboon/swift-firmwarekit.git", from: "0.1.0")
+.package(url: "https://github.com/tverboon/swift-firmwarekit.git", from: "0.2.0")
 ```
 
 `swift test` runs all unit tests, without a board and without waiting. They use fake drivers for the radio, the clock and the tasks. You can find those in `Tests/FirmwareKitTests`.

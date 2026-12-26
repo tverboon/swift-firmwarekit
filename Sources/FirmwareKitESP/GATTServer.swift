@@ -1,7 +1,7 @@
 import CESP
 import FirmwareKit
 
-/// Gives our services to NimBLE as C tables.
+/// Gives the services to NimBLE as C tables.
 final class GATTServer {
   /// NimBLE fills in the number of each characteristic when it starts.
   private var handles: [(characteristic: AnyCharacteristic, number: UnsafeMutablePointer<UInt16>)] = []

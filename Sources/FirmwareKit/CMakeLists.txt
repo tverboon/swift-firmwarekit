@@ -2,28 +2,38 @@ idf_component_register(SRCS /dev/null PRIV_REQUIRES idf_swift)
 
 swift_module(FirmwareKit
     SRCS
-        BackgroundQueue.swift
-        BluetoothDriver.swift
-        BluetoothManager.swift
-        BluetoothValue.swift
-        Characteristic.swift
-        DateTime.swift
+        Bluetooth/AnyCharacteristic.swift
+        Bluetooth/BluetoothDriver.swift
+        Bluetooth/BluetoothDriverEvent.swift
+        Bluetooth/BluetoothError.swift
+        Bluetooth/BluetoothManager.swift
+        Bluetooth/BluetoothService.swift
+        Bluetooth/BluetoothValue.swift
+        Bluetooth/Characteristic.swift
+        Bluetooth/LittleEndian.swift
         Fail.swift
-        LittleEndian.swift
-        MainOnly.swift
-        MainQueue.swift
-        Protected.swift
-        RetryPause.swift
-        SystemClock.swift
-        TaskDriver.swift
-        TimeDriver.swift
-        TimerList.swift
-        Timestamp.swift
-        Uptime.swift
-        WebClient.swift
-        WebError.swift
-        WiFiDriver.swift
-        WiFiManager.swift
-        WiFiTypes.swift
-        WorkQueue.swift
+        Tasks/BackgroundQueue.swift
+        Tasks/JobQueue.swift
+        Tasks/Lock.swift
+        Tasks/MainOnly.swift
+        Tasks/MainQueue.swift
+        Tasks/Protected.swift
+        Tasks/TaskDriver.swift
+        Tasks/TimerList.swift
+        Tasks/WorkQueue.swift
+        Time/DateTime.swift
+        Time/SystemClock.swift
+        Time/TimeDriver.swift
+        Time/Timestamp.swift
+        Time/Uptime.swift
+        Web/WebClient.swift
+        Web/WebError.swift
+        WiFi/IPv4Address.swift
+        WiFi/RetryPause.swift
+        WiFi/WiFiDisconnectReason.swift
+        WiFi/WiFiDriver.swift
+        WiFi/WiFiDriverEvent.swift
+        WiFi/WiFiEvent.swift
+        WiFi/WiFiManager.swift
+        WiFi/WiFiNetwork.swift
 )

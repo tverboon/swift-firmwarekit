@@ -12,7 +12,7 @@ public final class ESPWiFiDriver: WiFiDriver {
     check(esp_event_loop_create_default(), "esp_event_loop_create_default")
     esp_netif_create_default_wifi_sta()
     check(wifi_init_default(), "esp_wifi_init")
-    // We set the network ourselves, so the driver does not have to store the password.
+    // `connect` always sets the network, so ESP-IDF does not have to store the password.
     check(esp_wifi_set_storage(WIFI_STORAGE_RAM), "esp_wifi_set_storage")
     check(esp_wifi_set_mode(WIFI_MODE_STA), "esp_wifi_set_mode")
     listen(onEvent)
@@ -47,20 +47,20 @@ public final class ESPWiFiDriver: WiFiDriver {
 extension WiFiManager {
   /// Uses the radio of the board. Create only one.
   public convenience init() {
-    self.init(driver: ESPWiFiDriver(), after: WorkQueue.main.after)
+    self.init(driver: ESPWiFiDriver())
   }
 }
 
 extension WiFiDriverEvent {
   fileprivate init?(base: esp_event_base_t?, id: Int32, data: UnsafeMutableRawPointer?) {
     if base == WIFI_EVENT, id == Int32(WIFI_EVENT_STA_START.rawValue) {
-      self = .started
+      self = .ready
     } else if base == WIFI_EVENT, id == Int32(WIFI_EVENT_STA_DISCONNECTED.rawValue), let data {
       let event = data.assumingMemoryBound(to: wifi_event_sta_disconnected_t.self)
       self = .disconnected(WiFiDisconnectReason(code: Int(event.pointee.reason)))
     } else if base == IP_EVENT, id == Int32(IP_EVENT_STA_GOT_IP.rawValue), let data {
       let event = data.assumingMemoryBound(to: ip_event_got_ip_t.self)
-      self = .gotAddress(IPv4Address(rawValue: event.pointee.ip_info.ip.addr))
+      self = .connected(IPv4Address(rawValue: event.pointee.ip_info.ip.addr))
     } else {
       return nil
     }
