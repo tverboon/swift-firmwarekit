@@ -65,6 +65,87 @@ struct WiFiManagerTests {
     #expect(wifi.events.last == .connecting(attempt: 2))
   }
 
+  // MARK: - Refused by the router
+
+  @Test func triesAgainImmediatelyIfTheFirstAttemptIsRefused() {
+    let wifi = FakeWiFi()
+    wifi.manager.connect(to: .home)
+    wifi.driver.drop(.refused)
+    #expect(wifi.events.last == .disconnected(.refused, retryIn: 0))
+    wifi.skip(seconds: 0)
+    #expect(wifi.events.last == .connecting(attempt: 2))
+    wifi.driver.succeed()
+    #expect(wifi.events.last == .connected(.test))
+  }
+
+  @Test func waitsIfItIsRefusedAgain() {
+    let wifi = FakeWiFi()
+    wifi.manager.connect(to: .home)
+    for (index, pause) in [0, 1, 2, 4, 8, 16, 30, 30].enumerated() {
+      wifi.driver.drop(.refused)
+      #expect(wifi.events.last == .disconnected(.refused, retryIn: pause))
+      wifi.skip(seconds: Double(pause))
+      #expect(wifi.driver.attempts.count == index + 2)
+    }
+  }
+
+  @Test func waitsIfALaterAttemptIsRefused() {
+    let wifi = FakeWiFi()
+    wifi.manager.connect(to: .home)
+    wifi.driver.drop(.networkNotFound)
+    wifi.skip(seconds: 1)
+    wifi.driver.drop(.refused)
+    #expect(wifi.events.last == .disconnected(.refused, retryIn: 2))
+  }
+
+  /// Otherwise, a router that accepts the board and then removes it gets one attempt after another.
+  @Test func waitsIfTheRouterEndsAWorkingConnection() {
+    let wifi = FakeWiFi()
+    wifi.manager.connect(to: .home)
+    wifi.driver.succeed()
+    wifi.driver.drop(.refused)
+    #expect(wifi.events.last == .disconnected(.refused, retryIn: 1))
+  }
+
+  @Test func canSkipThePauseAgainAfterAConnection() {
+    let wifi = FakeWiFi()
+    wifi.manager.connect(to: .home)
+    wifi.driver.drop(.refused)
+    wifi.skip(seconds: 0)
+    wifi.driver.succeed()
+
+    wifi.driver.drop(.signalLost)
+    wifi.skip(seconds: 1)
+    #expect(wifi.events.last == .connecting(attempt: 1))
+    wifi.driver.drop(.refused)
+    #expect(wifi.events.last == .disconnected(.refused, retryIn: 0))
+    wifi.skip(seconds: 0)
+    wifi.driver.drop()
+    #expect(wifi.events.last == .disconnected(.networkNotFound, retryIn: 1))
+  }
+
+  @Test func startsAgainWithTheFirstPauseOnAnotherNetwork() {
+    let wifi = FakeWiFi()
+    wifi.manager.connect(to: .home)
+    wifi.driver.drop(.refused)
+    wifi.manager.connect(to: .work)
+    for pause in [1, 2, 4] {
+      wifi.driver.drop()
+      #expect(wifi.events.last == .disconnected(.networkNotFound, retryIn: pause))
+      wifi.skip(seconds: Double(pause))
+    }
+  }
+
+  @Test func disconnectAlsoStopsAnImmediateRetry() {
+    let wifi = FakeWiFi()
+    wifi.manager.connect(to: .home)
+    wifi.driver.drop(.refused)
+    wifi.manager.disconnect()
+    wifi.skip(seconds: 100)
+    #expect(wifi.driver.attempts == ["home"])
+    #expect(wifi.events.last == .stopped)
+  }
+
   // MARK: - Switching networks
 
   @Test func leavesTheOldNetworkFirst() {
@@ -204,7 +285,9 @@ struct WiFiManagerTests {
       case 3: wifi.skip(seconds: Double.random(in: 0...40, using: &random))
       case 4 where wifi.driver.state == .disconnecting: wifi.driver.sendLateAddress()
       case 5: wifi.driver.nextError = .other(code: 1)
-      default: wifi.driver.takeAStep(isLucky: Bool.random(using: &random))
+      default:
+        let failure: WiFiDisconnectReason = Bool.random(using: &random) ? .refused : .networkNotFound
+        wifi.driver.takeAStep(isLucky: Bool.random(using: &random), failure: failure)
       }
     }
     wifi.onEvent = { _ in }
@@ -253,11 +336,11 @@ extension WiFiNetwork {
 
 extension FakeWiFiDriver {
   /// Reports what a real radio could report now.
-  fileprivate func takeAStep(isLucky: Bool) {
+  fileprivate func takeAStep(isLucky: Bool, failure: WiFiDisconnectReason = .networkNotFound) {
     switch state {
     case .off: becomeReady()
     case .idle: break
-    case .connecting: if isLucky { succeed() } else { drop() }
+    case .connecting: if isLucky { succeed() } else { drop(failure) }
     case .connected: if !isLucky { drop(.signalLost) }
     case .disconnecting: drop()
     }

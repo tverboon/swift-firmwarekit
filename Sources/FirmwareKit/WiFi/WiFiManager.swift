@@ -1,6 +1,7 @@
 /// Connects to a Wi-Fi network and keeps it connected.
 ///
-/// It never gives up: after a failure it waits 1, 2, 4... up to 30 seconds and tries again.
+/// It never gives up: after a failure it waits 1, 2, 4... up to 30 seconds and tries again. Only if
+/// the first attempt is `.refused`, the second one follows immediately.
 /// Create one manager, use it only on the main task, and end the program with `WorkQueue.main.runForever()`.
 public final class WiFiManager {
   private enum Link {
@@ -20,6 +21,8 @@ public final class WiFiManager {
   private var network: WiFiNetwork?
   private var link = Link.starting
   private var attempt = 0
+  /// The first attempt was refused, so the second one came without a pause.
+  private var hasSkippedPause = false
   private var retryTimer: TimerList.Timer?
 
   /// Creates a manager with your own driver. The module for your chip can have a shorter `init`.
@@ -52,7 +55,7 @@ public final class WiFiManager {
     }
 
     self.network = network
-    attempt = 0
+    resetAttempts()
     cancelRetry()
 
     switch link {
@@ -82,7 +85,7 @@ public final class WiFiManager {
 
     case .connected(let address):
       guard link == .active else { return }
-      attempt = 0
+      resetAttempts()
       cancelRetry()
       handler?(.connected(address))
 
@@ -118,10 +121,21 @@ public final class WiFiManager {
 
   private func retryLater(_ reason: WiFiDisconnectReason) {
     guard network != nil else { return }
-    let seconds = RetryPause.seconds(afterAttempt: attempt)
+    let seconds: Int
+    if reason == .refused, attempt == 1 {
+      hasSkippedPause = true
+      seconds = 0
+    } else {
+      seconds = RetryPause.seconds(afterAttempt: hasSkippedPause ? attempt - 1 : attempt)
+    }
     cancelRetry()
     retryTimer = after(seconds * 1000) { self.makeAttempt() }
     handler?(.disconnected(reason, retryIn: seconds))
+  }
+
+  private func resetAttempts() {
+    attempt = 0
+    hasSkippedPause = false
   }
 
   private func cancelRetry() {

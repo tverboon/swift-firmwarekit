@@ -79,6 +79,9 @@ extension WiFiDisconnectReason {
       self = .authenticationFailed
     case WIFI_REASON_BEACON_TIMEOUT:
       self = .signalLost
+    // The router can end an attempt before or after it accepts the board, with the same message.
+    case WIFI_REASON_ASSOC_FAIL, WIFI_REASON_AUTH_EXPIRE:
+      self = .refused
     default:
       self = .other(code: code)
     }
