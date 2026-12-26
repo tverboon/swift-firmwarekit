@@ -176,4 +176,6 @@ If the LED blinks, everything works. Then try the program at the top of this pag
 
 ## License
 
+FirmwareKit is an independent project. It is not made or supported by Apple, Espressif or Seeed Studio.
+
 Apache 2.0, see [LICENSE](LICENSE). The CMake function `swift_module()` is based on Espressif's [`idf_swift`](https://components.espressif.com/components/espressif/idf_swift), which has the same license.
