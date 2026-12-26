@@ -1,0 +1,4 @@
+// The C functions of ESP-IDF, for Swift files with `import CESP`.
+module CESP {
+  header "CESP.h"
+}

@@ -1,0 +1,29 @@
+idf_component_register(SRCS /dev/null PRIV_REQUIRES idf_swift)
+
+swift_module(FirmwareKit
+    SRCS
+        BackgroundQueue.swift
+        BluetoothDriver.swift
+        BluetoothManager.swift
+        BluetoothValue.swift
+        Characteristic.swift
+        DateTime.swift
+        Fail.swift
+        LittleEndian.swift
+        MainOnly.swift
+        MainQueue.swift
+        Protected.swift
+        RetryPause.swift
+        SystemClock.swift
+        TaskDriver.swift
+        TimeDriver.swift
+        TimerList.swift
+        Timestamp.swift
+        Uptime.swift
+        WebClient.swift
+        WebError.swift
+        WiFiDriver.swift
+        WiFiManager.swift
+        WiFiTypes.swift
+        WorkQueue.swift
+)
