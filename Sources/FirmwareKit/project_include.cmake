@@ -4,6 +4,8 @@
 # function is made for one module: it also gives its settings and C header to all users.
 #
 # Based on idf_component_register_swift() from Espressif's idf_swift (Apache License 2.0).
+# Changed for FirmwareKit: supports several modules, keeps the settings inside each module, makes
+# the bridging header optional, and uses Swift 6 mode.
 function(swift_module name)
     cmake_parse_arguments(ARG "" "BRIDGING_HEADER" "SRCS" ${ARGN})
     set(modules ${CMAKE_BINARY_DIR}/swiftmodules)
