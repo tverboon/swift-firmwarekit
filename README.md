@@ -2,12 +2,43 @@
 
 Building blocks for firmware in Embedded Swift, with an API that feels like the ones from Apple: closures, clear types, and no C in your own code.
 
-```swift
-WorkQueue.main.every(milliseconds: 500) { led.toggle() }
+This is a complete program. The LED blinks while the board connects to Wi-Fi, and then the board prints the local time:
 
-wifi.onEvent { event in print(event) }
-wifi.connect(to: WiFiNetwork(ssid: "YourNetwork", password: "YourPassword"))
+```swift
+import FirmwareKit
+import FirmwareKitESP
+
+@_cdecl("app_main")
+func main() {
+  WorkQueue.start(with: ESPTaskDriver())
+
+  // The LED of the XIAO ESP32-C6, and the time zone of Central Europe with summer time.
+  let led = Led(gpioPin: 15, activeLow: true)
+  let clock = SystemClock(timeZone: "CET-1CEST,M3.5.0,M10.5.0/3")
+  let wifi = WiFiManager()
+  var isOnline = false
+
+  // Blinks while connecting, and stays on when online.
+  WorkQueue.main.every(milliseconds: 200) {
+    if isOnline { led.set(on: true) } else { led.toggle() }
+  }
+
+  wifi.onEvent { event in
+    print(event)
+    isOnline = event.isConnected
+    if isOnline { clock.update() }
+  }
+
+  clock.onUpdate { date in
+    print("It is \(clock.localTime(at: date))")
+  }
+
+  wifi.connect(to: WiFiNetwork(ssid: "YourNetwork", password: "YourPassword"))
+  WorkQueue.main.runForever()
+}
 ```
+
+All closures run one at a time, so they can share `isOnline` without a lock. If the connection is lost, the LED blinks again until Wi-Fi is back.
 
 There are two modules:
 
@@ -101,15 +132,12 @@ import FirmwareKitESP
 
 @_cdecl("app_main")
 func main() {
+  print("Hello from Swift!")
   WorkQueue.start(with: ESPTaskDriver())
 
   // The LED of the XIAO ESP32-C6. It is on when the pin is LOW.
   let led = Led(gpioPin: 15, activeLow: true)
   WorkQueue.main.every(milliseconds: 500) { led.toggle() }
-
-  let wifi = WiFiManager()
-  wifi.onEvent { event in print(event) }
-  wifi.connect(to: WiFiNetwork(ssid: "YourNetwork", password: "YourPassword"))
 
   WorkQueue.main.runForever()
 }
@@ -121,6 +149,8 @@ Then build it and put it on the board:
 idf.py build
 idf.py -p <port> flash monitor
 ```
+
+If the LED blinks, everything works. Then try the program at the top of this page, with the name and password of your Wi-Fi network.
 
 ## Good to know
 
