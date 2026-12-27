@@ -62,7 +62,7 @@ There are two modules:
 | TCP server and client | `TCPListener`, `TCPClient`, `TCPConnection` | `ESPTCPDriver` |
 | Values as bytes, to send or store | `Packable`, `ByteWriter`, `ByteReader` | |
 | Messages over TCP | `MessageServer`, `MessageClient` | `ESPTCPDriver` |
-| Messages in another stream of bytes | `MessageReader`, `ByteWriter` | |
+| Messages in another stream of bytes | `MessageReader`, `ByteWriter`, `Heartbeat` | |
 | Hardware | | `Led`, `OutputPin`, `TemperatureSensor` |
 
 ## Start a new project
@@ -111,11 +111,11 @@ dependencies:
   FirmwareKit:
     git: https://github.com/tverboon/swift-firmwarekit.git
     path: Sources/FirmwareKit
-    version: "0.6.0"
+    version: "0.7.0"
   FirmwareKitESP:
     git: https://github.com/tverboon/swift-firmwarekit.git
     path: Sources/FirmwareKitESP
-    version: "0.6.0"
+    version: "0.7.0"
 ```
 
 **`main/CMakeLists.txt`**
@@ -172,8 +172,10 @@ If the LED blinks, everything works. Then try the program at the top of this pag
 `FirmwareKit` is a normal Swift package. An app can use the same `BluetoothValue` types as the board:
 
 ```swift
-.package(url: "https://github.com/tverboon/swift-firmwarekit.git", from: "0.6.0")
+.package(url: "https://github.com/tverboon/swift-firmwarekit.git", from: "0.7.0")
 ```
+
+An app can also connect to a `MessageServer`, with Apple's Network framework. Then use `ByteWriter` and `MessageReader` for the messages, and send `Heartbeat.bytes` every 10 seconds.
 
 `swift test` runs all unit tests, without a board and without waiting. They use fake drivers for the radio, the clock and the tasks. You can find those in `Tests/FirmwareKitTests`.
 

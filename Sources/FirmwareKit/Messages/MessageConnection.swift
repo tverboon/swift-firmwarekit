@@ -8,19 +8,19 @@ public final class MessageConnection<Message: Packable> {
 
   init(
     _ connection: TCPConnection, maximumSize: Int,
-    onMessage: @escaping (Message, MessageConnection) -> Void,
+    onReceive: @escaping (Message, MessageConnection) -> Void,
     onClose: @escaping (MessageConnection, TCPError) -> Void
   ) {
     self.connection = connection
     self.maximumSize = maximumSize
     reader = MessageReader(maximumSize: maximumSize)
-    connection.onReceive { self.receive($0, onMessage) }
+    connection.onReceive { self.receive($0, onReceive) }
     connection.onClose { error in
       self.timer?.cancel()
       self.timer = nil
       onClose(self, error)
     }
-    timer = WorkQueue.main.every(milliseconds: SignOfLife.interval) { self.checkLife() }
+    timer = WorkQueue.main.every(milliseconds: Heartbeat.interval * 1000) { self.sendHeartbeat() }
   }
 
   /// The address of the other side.
@@ -54,22 +54,23 @@ public final class MessageConnection<Message: Packable> {
 
   func send(packed bytes: [UInt8]) -> Bool { connection.send(bytes) }
 
-  private func receive(_ bytes: [UInt8], _ onMessage: (Message, MessageConnection) -> Void) {
+  private func receive(_ bytes: [UInt8], _ onReceive: (Message, MessageConnection) -> Void) {
     receivedAt = Uptime.microseconds
     reader.add(bytes)
     do throws(MessageError) {
       // The closure can close the connection. Then it gets no more messages.
-      while isOpen, let message = try reader.next() { onMessage(message, self) }
+      while isOpen, let message = try reader.next() { onReceive(message, self) }
     } catch {
       connection.close(because: .invalidMessage)
     }
   }
 
-  private func checkLife() {
-    if Uptime.microseconds - receivedAt >= SignOfLife.limit {
+  /// Or closes the connection, if the other side is gone.
+  private func sendHeartbeat() {
+    if Uptime.microseconds - receivedAt >= Int64(Heartbeat.timeout) * 1_000_000 {
       connection.close(because: .lost)
     } else {
-      connection.send(SignOfLife.bytes)
+      connection.send(Heartbeat.bytes)
     }
   }
 }

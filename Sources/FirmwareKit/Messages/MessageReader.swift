@@ -38,7 +38,7 @@ public struct MessageReader<Message: Packable>: Sendable {
   /// Returns the next message, or `nil` if there is no complete message yet.
   ///
   /// It skips messages with an unknown enum case, because the sender can have a newer version. It
-  /// also skips empty messages: a sender can use them to show that it is still there.
+  /// also skips each `Heartbeat`.
   public mutating func next() throws(MessageError) -> Message? {
     while let content = try nextContent() {
       if content.isEmpty { continue }

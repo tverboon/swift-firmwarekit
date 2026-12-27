@@ -2,13 +2,13 @@
 ///
 /// ```swift
 /// let client = MessageClient<Message>(host: "192.168.1.20", port: 4000)
-/// client.onMessage { message in handle(message) }
+/// client.onReceive { message in handle(message) }
 /// client.onConnect { client.send(.setLight(true)) }
 /// client.connect()
 /// ```
 ///
 /// It never gives up: after a failure it waits 1, 2, 4... up to 30 seconds and tries again. It also
-/// does that if it hears nothing from the server for 25 seconds.
+/// does that if it hears nothing from the server for 25 seconds, not even a `Heartbeat`.
 ///
 /// Create one client for each server, and keep using it: closures that use the client itself keep it
 /// in memory. Use it only on the main task.
@@ -32,7 +32,7 @@ public final class MessageClient<Message: Packable> {
   public var isConnected: Bool { connection?.isOpen ?? false }
 
   /// Sets the closure that gets each message from the server.
-  public func onMessage(_ handler: @escaping (Message) -> Void) {
+  public func onReceive(_ handler: @escaping (Message) -> Void) {
     messageHandler = handler
   }
 
@@ -81,7 +81,7 @@ public final class MessageClient<Message: Packable> {
   private func didConnect(_ connection: TCPConnection) {
     self.connection = MessageConnection(
       connection, maximumSize: maximumMessageSize,
-      onMessage: { message, _ in self.messageHandler?(message) },
+      onReceive: { message, _ in self.messageHandler?(message) },
       onClose: { _, _ in })
     connectHandler?()
   }

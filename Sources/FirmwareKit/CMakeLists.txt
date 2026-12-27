@@ -11,12 +11,12 @@ swift_module(FirmwareKit
         Bluetooth/BluetoothValue.swift
         Bluetooth/Characteristic.swift
         Fail.swift
+        Messages/Heartbeat.swift
         Messages/MessageClient.swift
         Messages/MessageConnection.swift
         Messages/MessageError.swift
         Messages/MessageReader.swift
         Messages/MessageServer.swift
-        Messages/SignOfLife.swift
         Network/LocalDevice.swift
         Network/LocalNetwork.swift
         Network/LocalNetworkChange.swift

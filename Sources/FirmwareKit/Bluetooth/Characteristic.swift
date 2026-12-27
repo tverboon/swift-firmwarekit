@@ -25,8 +25,9 @@ public final class Characteristic<Value: BluetoothValue>: Sendable {
     }
   }
 
-  /// Sets the closure that runs on the main task after a connected device changed the value.
-  public func onWrite(_ handler: @escaping (Value) -> Void) {
+  /// Sets the closure that runs on the main task when a connected device has sent a new value. It does
+  /// not run when you change `value` yourself.
+  public func onReceive(_ handler: @escaping (Value) -> Void) {
     self.handler.value = handler
   }
 

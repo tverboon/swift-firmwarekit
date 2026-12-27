@@ -22,7 +22,7 @@ extension WorkQueueTests {
     }
 
     @Test func answersTheSenderOfAMessage() {
-      server.onMessage { message, connection in
+      server.onReceive { message, connection in
         #expect(message == .setLight(true))
         connection.send(.setLight(false))
       }
@@ -62,7 +62,7 @@ extension WorkQueueTests {
     func anInvalidMessageEndsTheConnection(bytes: [UInt8]) {
       var messages = 0
       var error: TCPError?
-      server.onMessage { _, _ in messages += 1 }
+      server.onReceive { _, _ in messages += 1 }
       server.onDisconnect { _, reason in error = reason }
       let device = connectDevice()
       device.sendBytes(setLight + bytes + setLight)
@@ -75,7 +75,7 @@ extension WorkQueueTests {
 
     @Test func aMessageFromANewerVersionIsNotAnError() {
       var messages = 0
-      server.onMessage { _, _ in messages += 1 }
+      server.onReceive { _, _ in messages += 1 }
       let device = connectDevice()
       device.sendBytes([1, 0, 200] + setLight)
       tasks.run(milliseconds: 40)
@@ -85,7 +85,7 @@ extension WorkQueueTests {
 
     @Test func aClosedConnectionGetsNoMoreMessages() {
       var messages = 0
-      server.onMessage { _, connection in
+      server.onReceive { _, connection in
         messages += 1
         connection.close()
       }
@@ -101,19 +101,19 @@ extension WorkQueueTests {
       server.onDisconnect { _, reason in error = reason }
       let device = connectDevice()
       tasks.run(milliseconds: 29_900)
-      #expect(device.sent == [0, 0, 0, 0], "a sign of life every 10 seconds")
+      #expect(device.sent == [0, 0, 0, 0], "a heartbeat every 10 seconds")
       #expect(error == nil)
       tasks.run(milliseconds: 200)
       #expect(error == .lost)
       #expect(device.isClosed)
     }
 
-    @Test func aSignOfLifeKeepsTheConnectionOpen() {
-      server.onMessage { _, _ in Issue.record("a sign of life is not a message") }
+    @Test func aHeartbeatKeepsTheConnectionOpen() {
+      server.onReceive { _, _ in Issue.record("a heartbeat is not a message") }
       let device = connectDevice()
       for _ in 0..<100 {
-        device.sendBytes([0, 0])
-        tasks.run(milliseconds: 10_000)
+        device.sendBytes(Heartbeat.bytes)
+        tasks.run(milliseconds: Heartbeat.interval * 1000)
       }
       #expect(!device.isClosed)
       #expect(server.connections.count == 1)

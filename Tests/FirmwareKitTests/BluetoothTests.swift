@@ -111,7 +111,7 @@ extension WorkQueueTests {
       radio.becomeReady()
       let bluetooth = services[0].characteristics[0]
       var received: Bool?
-      light.onWrite {
+      light.onReceive {
         #expect(WorkQueue.main.isCurrent)
         received = $0
       }
@@ -126,7 +126,7 @@ extension WorkQueueTests {
     @Test func aWrongValueIsRefused() {
       _ = BluetoothManager(driver: radio, name: "test", services: services)
       radio.becomeReady()
-      light.onWrite { _ in Issue.record("the closure got the value") }
+      light.onReceive { _ in Issue.record("the closure got the value") }
       #expect(!services[0].characteristics[0].write([2]))
       tasks.run(milliseconds: 1)
       #expect(!light.value)

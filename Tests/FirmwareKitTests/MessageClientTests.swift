@@ -23,7 +23,7 @@ extension WorkQueueTests {
 
     @Test func exchangesMessages() {
       var received: [TestMessage] = []
-      client.onMessage { received.append($0) }
+      client.onReceive { received.append($0) }
       client.onConnect {
         #expect(client.isConnected)
         #expect(client.send(.setLight(true)))
@@ -66,7 +66,7 @@ extension WorkQueueTests {
 
     @Test func disconnectSendsTheLastMessageAndStaysOffline() {
       client.onDisconnect { _, _ in Issue.record("this is not an error") }
-      client.onMessage { _ in Issue.record("nothing may arrive after disconnect") }
+      client.onReceive { _ in Issue.record("nothing may arrive after disconnect") }
       client.connect()
       let server = acceptConnection()
       client.send(.setLight(true))

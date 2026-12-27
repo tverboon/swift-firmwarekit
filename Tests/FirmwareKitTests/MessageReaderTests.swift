@@ -95,9 +95,9 @@ struct MessageReaderTests {
     #expect(try reader.next() == nil)
   }
 
-  @Test func emptyMessagesAreSkipped() throws {
+  @Test func heartbeatsAreSkipped() throws {
     var reader = MessageReader<TestMessage>()
-    reader.add([0, 0, 0, 0] + Self.setLight + [0, 0])
+    reader.add(Heartbeat.bytes + Heartbeat.bytes + Self.setLight + Heartbeat.bytes)
     #expect(try reader.next() == .setLight(true))
     #expect(try reader.next() == nil)
   }

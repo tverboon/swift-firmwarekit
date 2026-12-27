@@ -2,7 +2,7 @@
 ///
 /// ```swift
 /// let server = MessageServer<Message>(port: 4000)
-/// server.onMessage { message, connection in
+/// server.onReceive { message, connection in
 ///   if case .setLight(let isOn) = message { led.set(on: isOn) }
 /// }
 /// server.send(.measurement(measurement))  // To all connected devices.
@@ -13,8 +13,8 @@
 /// main task.
 ///
 /// A device that sends an invalid message is disconnected, and so is a device that sends nothing for
-/// 25 seconds. A `MessageClient` therefore sends an empty message every 10 seconds. Other programs
-/// must do that too: it is a length of 0, so 2 bytes.
+/// 25 seconds. A `MessageClient` therefore sends a `Heartbeat` every 10 seconds. Other programs must do
+/// that too.
 public final class MessageServer<Message: Packable> {
   private let listener: TCPListener
   private let maximumMessageSize: Int
@@ -38,8 +38,8 @@ public final class MessageServer<Message: Packable> {
   /// All devices that are connected now.
   public var connections: [MessageConnection<Message>] { allConnections.filter { $0.isOpen } }
 
-  /// Sets the closure that gets each message, and the connection of its sender.
-  public func onMessage(_ handler: @escaping (Message, MessageConnection<Message>) -> Void) {
+  /// Sets the closure that gets each message from a device, and the connection to that device.
+  public func onReceive(_ handler: @escaping (Message, MessageConnection<Message>) -> Void) {
     messageHandler = handler
   }
 
@@ -69,7 +69,7 @@ public final class MessageServer<Message: Packable> {
   private func add(_ connection: TCPConnection) {
     let connection = MessageConnection<Message>(
       connection, maximumSize: maximumMessageSize,
-      onMessage: { self.messageHandler?($0, $1) },
+      onReceive: { self.messageHandler?($0, $1) },
       onClose: { closed, error in
         self.allConnections.removeAll { $0 === closed }
         self.disconnectHandler?(closed, error)
