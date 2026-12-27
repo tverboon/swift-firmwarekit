@@ -65,6 +65,8 @@ There are two modules:
 | Messages in another stream of bytes | `MessageReader`, `ByteWriter`, `Heartbeat` | |
 | Hardware | | `Led`, `OutputPin`, `TemperatureSensor` |
 
+A third module, `FirmwareKitMatter`, offers lights and sensors to [Apple Home](#matter-and-apple-home) and other apps that support Matter.
+
 ### You only pay for what you use
 
 A part that your program does not use takes no space in it. This is what the larger parts cost, measured on an ESP32-C6:
@@ -124,11 +126,11 @@ dependencies:
   FirmwareKit:
     git: https://github.com/tverboon/swift-firmwarekit.git
     path: Sources/FirmwareKit
-    version: "0.8.0"
+    version: "0.9.0"
   FirmwareKitESP:
     git: https://github.com/tverboon/swift-firmwarekit.git
     path: Sources/FirmwareKitESP
-    version: "0.8.0"
+    version: "0.9.0"
 ```
 
 **`main/CMakeLists.txt`**
@@ -170,6 +172,99 @@ idf.py -p <port> flash monitor
 
 If the LED blinks, everything works. Then try the program at the top of this page, with the name and password of your Wi-Fi network.
 
+## Matter and Apple Home
+
+With `FirmwareKitMatter`, your board offers accessories to Apple Home, and to other apps that support Matter. This board has two, a light and a temperature sensor:
+
+```swift
+import FirmwareKit
+import FirmwareKitESP
+import FirmwareKitMatter
+
+@_cdecl("app_main")
+func main() {
+  WorkQueue.start(with: ESPTaskDriver())
+  let led = Led(gpioPin: 15, activeLow: true)
+  let chip = TemperatureSensor()
+
+  let light = MatterLight()
+  let sensor = MatterTemperatureSensor()
+  let matter = MatterManager(accessories: [light, sensor])
+  print("Pairing code: \(matter.pairingCode)")
+
+  // Someone switched the light in an app. This also runs at the start, with the saved state.
+  light.onReceive { isOn in led.set(on: isOn) }
+  matter.onEvent { event in print(event) }
+
+  // Tells every home the temperature.
+  WorkQueue.main.every(milliseconds: 10_000) { sensor.celsius = chip.read() }
+
+  WorkQueue.main.runForever()
+}
+```
+
+There is no Wi-Fi password in this program: the phone gives it to the board while pairing. For Apple Home you need an iPhone with iOS 18 or later. A home hub is only needed for more, such as automations.
+
+### Add it to your project
+
+Start with the new project above. The first build downloads 110 MB, because Matter is large.
+
+**`main/idf_component.yml`**: add the third module.
+
+```yaml
+  FirmwareKitMatter:
+    git: https://github.com/tverboon/swift-firmwarekit.git
+    path: Sources/FirmwareKitMatter
+    version: "0.9.0"
+```
+
+**`main/CMakeLists.txt`**: add `FirmwareKitMatter` after `FirmwareKitESP`.
+
+**`sdkconfig.defaults`**: remove the line with `CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE`, and add these.
+
+```ini
+# Matter needs more room than the standard tables have.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# The phone uses Bluetooth to pair. After that, Matter turns it off.
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+
+# Matter uses IPv6, with an address for each home.
+CONFIG_LWIP_IPV6_AUTOCONFIG=y
+CONFIG_LWIP_IPV6_NUM_ADDRESSES=6
+CONFIG_LWIP_HOOK_IP6_ROUTE_DEFAULT=y
+CONFIG_LWIP_HOOK_ND6_GET_GW_DEFAULT=y
+
+# Only one mDNS can run at a time, so Matter uses the one of ESP-IDF.
+CONFIG_USE_MINIMAL_MDNS=n
+
+# There is no room for a second app, so no updates over the network.
+CONFIG_ENABLE_OTA_REQUESTOR=n
+```
+
+**`partitions.csv`**: create this file next to `sdkconfig.defaults`.
+
+```csv
+# Name,   Type, SubType, Offset, Size
+nvs,      data, nvs,     0x9000, 0x10000
+phy_init, data, phy,     ,       0x1000
+factory,  app,  factory, ,       3M
+```
+
+This program is 1.9 MB, together with Wi-Fi and Bluetooth. More than 150 KB of memory stays free while pairing, and about 200 KB after that.
+
+### Pair and remove
+
+- **Pair:** add an accessory in the Home app, and type the pairing code. You can do this until 15 minutes after the board starts. After that, start it again. The app warns that the accessory is not certified, because the board uses the test ID of Matter.
+- **Only for yourself:** every board with this test ID has the same pairing code, and everyone can look it up. So do not sell it like this.
+- **Remove:** on an iPhone, delete the board in Settings > General > Matter > Accessories, and choose Remove From All Services. The board then starts again, ready to pair. Removing it only in the Home app is not enough, because the iPhone has a second connection of its own.
+- **Without the phone:** `matter.unpair()` ends the pairing with every home, for example after someone holds a button. You also need it if an app no longer shows the board, but the board does not accept the pairing code: then it is still in a home.
+- **The order counts:** homes remember an accessory by its place in the list, so add new accessories at the end.
+- **Do not combine it** with `WiFiManager` or `BluetoothManager`, because Matter uses both radios itself. Other parts do work, such as `ESPWebClient`, `SystemClock` and `MessageServer`. Wait for `.connected` before you use the network.
+- **`LocalNetwork` works too, but Matter chooses the name** of the board, such as `A0B1C2D3E4F5.local`. Use `onNameChange` to know it.
+
 ## Good to know
 
 - **Start with `WorkQueue.start(with:)` and end with `WorkQueue.main.runForever()`.** All your closures run on the main task, one at a time, so they can share variables.
@@ -186,7 +281,7 @@ If the LED blinks, everything works. Then try the program at the top of this pag
 `FirmwareKit` is a normal Swift package. An app can use the same `BluetoothValue` types as the board:
 
 ```swift
-.package(url: "https://github.com/tverboon/swift-firmwarekit.git", from: "0.8.0")
+.package(url: "https://github.com/tverboon/swift-firmwarekit.git", from: "0.9.0")
 ```
 
 An app can also connect to a `MessageServer`, with Apple's Network framework. Then use `ByteWriter` and `MessageReader` for the messages, and send `Heartbeat.bytes` every 10 seconds.

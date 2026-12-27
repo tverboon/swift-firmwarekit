@@ -1,0 +1,4 @@
+// The few C functions around Matter, for Swift files with `import CMatter`.
+module CMatter {
+  header "CMatter.h"
+}

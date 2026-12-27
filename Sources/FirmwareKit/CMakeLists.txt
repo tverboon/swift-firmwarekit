@@ -11,6 +11,15 @@ swift_module(FirmwareKit
         Bluetooth/BluetoothValue.swift
         Bluetooth/Characteristic.swift
         Fail.swift
+        Matter/MatterAccessory.swift
+        Matter/MatterAccessoryType.swift
+        Matter/MatterDriver.swift
+        Matter/MatterDriverEvent.swift
+        Matter/MatterEvent.swift
+        Matter/MatterLight.swift
+        Matter/MatterManager.swift
+        Matter/MatterTemperatureSensor.swift
+        Matter/MatterValue.swift
         Messages/Heartbeat.swift
         Messages/MessageClient.swift
         Messages/MessageConnection.swift

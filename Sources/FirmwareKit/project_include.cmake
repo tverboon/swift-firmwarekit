@@ -16,8 +16,10 @@ function(swift_module name)
         set(header_flags "-pch-output-dir ${CMAKE_CURRENT_BINARY_DIR}/pch -import-bridging-header ${ARG_BRIDGING_HEADER}")
     endif()
 
+    # The options of ESP-IDF are for C and C++, so Swift must not see them.
+    get_target_property(c_options ${COMPONENT_LIB} COMPILE_OPTIONS)
     set_target_properties(${COMPONENT_LIB} PROPERTIES
-        COMPILE_OPTIONS ""  # these are for C
+        COMPILE_OPTIONS "$<$<COMPILE_LANGUAGE:C,CXX>:${c_options}>"
         Swift_MODULE_NAME ${name}
         Swift_MODULE_DIRECTORY ${modules})
 
