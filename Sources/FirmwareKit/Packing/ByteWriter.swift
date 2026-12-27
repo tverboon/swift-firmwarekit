@@ -23,6 +23,25 @@ public struct ByteWriter: Sendable {
     bytes.append(contentsOf: newBytes)
   }
 
+  /// Adds a message with its length in front of it, so that a `MessageReader` can find it in a
+  /// stream of bytes. The length takes 2 bytes.
+  ///
+  /// The receiver refuses messages that are longer than the maximum of its `MessageReader`. A message
+  /// without any bytes is not possible, because it has another meaning. An enum is never empty.
+  public mutating func writeMessage<Message: Packable>(_ message: Message) {
+    var content = ByteWriter()
+    content.write(message)
+    writeMessage(content: content.bytes)
+  }
+
+  mutating func writeMessage(content: [UInt8]) {
+    guard let count = UInt16(exactly: content.count), count > 0 else {
+      fail("a message must have 1 to 65535 bytes")
+    }
+    write(count)
+    writeBytes(content)
+  }
+
   /// Adds the length of a text or list. It takes 2 bytes.
   mutating func writeCount(_ count: Int) {
     guard let count = UInt16(exactly: count) else {

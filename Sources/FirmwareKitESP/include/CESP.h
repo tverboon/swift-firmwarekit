@@ -1,5 +1,6 @@
 #pragma once
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/time.h>
@@ -19,6 +20,8 @@
 #include "esp_wifi.h"
 #include "host/ble_hs.h"
 #include "host/util/util.h"
+#include "lwip/netdb.h"
+#include "lwip/sockets.h"
 #include "nimble/nimble_port.h"
 #include "nimble/nimble_port_freertos.h"
 #include "nvs_flash.h"
@@ -30,6 +33,14 @@
 static inline esp_err_t wifi_init_default(void) {
     wifi_init_config_t config = WIFI_INIT_CONFIG_DEFAULT();
     return esp_wifi_init(&config);
+}
+
+// The address of errno. Swift cannot use errno itself, because each task has its own.
+extern int *__errno(void);
+
+// Call this directly after the function that failed.
+static inline int last_socket_error(void) {
+    return *__errno();
 }
 
 // Swift 6 does not allow changes to the global ble_hs_cfg. Call this before NimBLE runs.

@@ -11,6 +11,20 @@ swift_module(FirmwareKit
         Bluetooth/BluetoothValue.swift
         Bluetooth/Characteristic.swift
         Fail.swift
+        Messages/MessageClient.swift
+        Messages/MessageConnection.swift
+        Messages/MessageError.swift
+        Messages/MessageReader.swift
+        Messages/MessageServer.swift
+        Messages/SignOfLife.swift
+        Network/NetworkAddress.swift
+        Network/TCPClient.swift
+        Network/TCPConnection.swift
+        Network/TCPDriver.swift
+        Network/TCPError.swift
+        Network/TCPListener.swift
+        Network/TCPListeningSocket.swift
+        Network/TCPSocket.swift
         Packing/ByteReader.swift
         Packing/ByteWriter.swift
         Packing/LittleEndian.swift
@@ -35,7 +49,6 @@ swift_module(FirmwareKit
         Time/Uptime.swift
         Web/WebClient.swift
         Web/WebError.swift
-        WiFi/IPv4Address.swift
         WiFi/RetryPause.swift
         WiFi/WiFiDisconnectReason.swift
         WiFi/WiFiDriver.swift

@@ -58,7 +58,10 @@ There are two modules:
 | Bluetooth Low Energy | `BluetoothManager`, `Characteristic` | `ESPBluetoothDriver` |
 | Date and local time | `SystemClock`, `Timestamp`, `DateTime` | `ESPTimeDriver` |
 | Web requests | `WebClient` | `ESPWebClient` |
+| TCP server and client | `TCPListener`, `TCPClient`, `TCPConnection` | `ESPTCPDriver` |
 | Values as bytes, to send or store | `Packable`, `ByteWriter`, `ByteReader` | |
+| Messages over TCP | `MessageServer`, `MessageClient` | `ESPTCPDriver` |
+| Messages in another stream of bytes | `MessageReader`, `ByteWriter` | |
 | Hardware | | `Led`, `OutputPin`, `TemperatureSensor` |
 
 ## Start a new project
@@ -107,11 +110,11 @@ dependencies:
   FirmwareKit:
     git: https://github.com/tverboon/swift-firmwarekit.git
     path: Sources/FirmwareKit
-    version: "0.4.0"
+    version: "0.5.0"
   FirmwareKitESP:
     git: https://github.com/tverboon/swift-firmwarekit.git
     path: Sources/FirmwareKitESP
-    version: "0.4.0"
+    version: "0.5.0"
 ```
 
 **`main/CMakeLists.txt`**
@@ -159,6 +162,7 @@ If the LED blinks, everything works. Then try the program at the top of this pag
 - **Never wait on the main task.** Use `WorkQueue.main.after`, or `WorkQueue.background.async { } then: { }` for work that takes long.
 - **Web requests need the date**, to check the certificate of the server. Use `SystemClock` first.
 - **Bluetooth has no pairing.** Everyone nearby can read your values, and change them if you use `isWritable: true`.
+- **TCP has no encryption and no password.** Everyone on your network can connect to a `TCPListener` or a `MessageServer`.
 - **Import both modules.** Embedded Swift needs that when you use a type indirectly.
 
 ## On the Mac
@@ -166,14 +170,14 @@ If the LED blinks, everything works. Then try the program at the top of this pag
 `FirmwareKit` is a normal Swift package. An app can use the same `BluetoothValue` types as the board:
 
 ```swift
-.package(url: "https://github.com/tverboon/swift-firmwarekit.git", from: "0.4.0")
+.package(url: "https://github.com/tverboon/swift-firmwarekit.git", from: "0.5.0")
 ```
 
 `swift test` runs all unit tests, without a board and without waiting. They use fake drivers for the radio, the clock and the tasks. You can find those in `Tests/FirmwareKitTests`.
 
 ## Other chips
 
-`FirmwareKit` knows the hardware only through small protocols: `TaskDriver`, `WiFiDriver`, `BluetoothDriver`, `TimeDriver` and `WebClient`. For another chip, write a module that implements the ones you need.
+`FirmwareKit` knows the hardware only through small protocols: `TaskDriver`, `WiFiDriver`, `BluetoothDriver`, `TimeDriver`, `TCPDriver` and `WebClient`. For another chip, write a module that implements the ones you need.
 
 ## License
 

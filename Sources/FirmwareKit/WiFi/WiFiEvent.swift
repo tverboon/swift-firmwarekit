@@ -2,7 +2,7 @@
 public enum WiFiEvent: Equatable, Sendable, CustomStringConvertible {
   /// `attempt` starts at 1 and goes back to 1 after a successful connection.
   case connecting(attempt: Int)
-  case connected(IPv4Address)
+  case connected(NetworkAddress)
   /// The manager tries again by itself after `retryIn` seconds, or immediately if that is 0.
   case disconnected(WiFiDisconnectReason, retryIn: Int)
   /// `disconnect()` was called.

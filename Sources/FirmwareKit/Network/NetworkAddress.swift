@@ -1,5 +1,5 @@
-/// The address of the board on the network, for example 192.168.1.20.
-public struct IPv4Address: Equatable, Sendable, CustomStringConvertible {
+/// The IPv4 address of a device on the network, for example 192.168.1.20.
+public struct NetworkAddress: Equatable, Sendable, CustomStringConvertible {
   /// The first part of the address is in the lowest byte.
   public let rawValue: UInt32
 

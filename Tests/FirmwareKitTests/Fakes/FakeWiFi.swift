@@ -36,9 +36,9 @@ final class FakeWiFi {
   }
 }
 
-extension IPv4Address {
+extension NetworkAddress {
   /// 192.168.1.20
-  static let test = IPv4Address(rawValue: 0x1401_A8C0)
+  static let test = NetworkAddress(rawValue: 0x1401_A8C0)
 }
 
 extension WiFiNetwork {

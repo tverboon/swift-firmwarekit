@@ -60,7 +60,7 @@ extension WiFiDriverEvent {
       self = .disconnected(WiFiDisconnectReason(code: Int(event.pointee.reason)))
     } else if base == IP_EVENT, id == Int32(IP_EVENT_STA_GOT_IP.rawValue), let data {
       let event = data.assumingMemoryBound(to: ip_event_got_ip_t.self)
-      self = .connected(IPv4Address(rawValue: event.pointee.ip_info.ip.addr))
+      self = .connected(NetworkAddress(rawValue: event.pointee.ip_info.ip.addr))
     } else {
       return nil
     }
