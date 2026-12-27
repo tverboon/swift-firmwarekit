@@ -7,9 +7,16 @@ idf_component_register(
     PRIV_REQUIRES idf_swift console
 )
 
+# Bluetooth is optional.
+if(CONFIG_BT_NIMBLE_ENABLED)
+    set(bluetooth ESPBluetoothDriver.swift GATTServer.swift)
+else()
+    set(bluetooth BluetoothTurnedOff.swift)
+endif()
+
 swift_module(FirmwareKitESP
     SRCS
-        ESPBluetoothDriver.swift
+        ${bluetooth}
         ESPJobQueue.swift
         ESPLocalNetworkDriver.swift
         ESPLock.swift
@@ -20,7 +27,6 @@ swift_module(FirmwareKitESP
         ESPTimeDriver.swift
         ESPWebClient.swift
         ESPWiFiDriver.swift
-        GATTServer.swift
         Led.swift
         OutputPin.swift
         Support.swift

@@ -1,10 +1,14 @@
 import CESP
 import FirmwareKit
 
-/// Simple, encrypted web requests with ESP-IDF.
+/// Simple web requests with ESP-IDF.
 ///
 /// It refuses servers with a fake or expired certificate. For that it needs the date, so
-/// `SystemClock` must have the time first.
+/// `SystemClock` must have the time first. A plain `http://` address does not need the date, but
+/// everyone on the network can read and change the answer.
+///
+/// The list of trusted certificates takes 66 KB. If you only use `http://`, you can leave it out with
+/// `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=n`. Then every `https://` address fails.
 public final class ESPWebClient: WebClient {
   /// Longer answers give `WebError.incomplete`.
   private static let maximumBytes = 4096
@@ -19,15 +23,16 @@ public final class ESPWebClient: WebClient {
 
   /// Waits for the whole answer, which can take many seconds.
   private static func fetch(_ url: String) throws(WebError) -> [UInt8] {
-    guard SystemClock.isSet(ESPTimeDriver.now) else { throw .unknownDate }
+    let isEncrypted = !url.utf8.starts(with: "http://".utf8)
+    if isEncrypted && !SystemClock.isSet(ESPTimeDriver.now) { throw .unknownDate }
 
     // The client copies the address, so the pointer only has to live here.
     let client = url.withCString { address in
       var config = esp_http_client_config_t()
       config.url = address
       config.timeout_ms = 10_000
-      // Checks that the server is the real one, with the certificates in ESP-IDF.
-      config.crt_bundle_attach = { esp_crt_bundle_attach($0) }
+      // Checks that the server is the real one.
+      use_certificate_list(&config)
       return esp_http_client_init(&config)
     }
     guard let client else { throw .noConnection }

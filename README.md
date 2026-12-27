@@ -65,6 +65,19 @@ There are two modules:
 | Messages in another stream of bytes | `MessageReader`, `ByteWriter`, `Heartbeat` | |
 | Hardware | | `Led`, `OutputPin`, `TemperatureSensor` |
 
+### You only pay for what you use
+
+A part that your program does not use takes no space in it. This is what the larger parts cost, measured on an ESP32-C6:
+
+| | Size of the program |
+|---|---|
+| Wi-Fi, timers and an LED | 950 KB, almost all of it ESP-IDF |
+| Bluetooth | + 420 KB, and 30 KB of memory |
+| Web requests | + 220 KB, or 150 KB without the list of trusted certificates |
+| `LocalNetwork` | + 80 KB |
+
+Bluetooth is off until you turn it on in `sdkconfig.defaults`. If you only use plain `http://` addresses, `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=n` leaves out the list of certificates. Every `https://` address is then refused.
+
 ## Start a new project
 
 You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/), and a Swift toolchain from [swift.org](https://www.swift.org/install/) that comes first in your `PATH`. The Swift in Xcode cannot build for these chips.
@@ -95,9 +108,9 @@ CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
 # Your closures run on the main task.
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
 
-# FirmwareKitESP needs Bluetooth to compile, even if you do not use it.
-CONFIG_BT_ENABLED=y
-CONFIG_BT_NIMBLE_ENABLED=y
+# Remove the # of these two lines if you want to use Bluetooth.
+# CONFIG_BT_ENABLED=y
+# CONFIG_BT_NIMBLE_ENABLED=y
 
 # Web requests refuse expired certificates.
 CONFIG_MBEDTLS_HAVE_TIME_DATE=y
@@ -111,11 +124,11 @@ dependencies:
   FirmwareKit:
     git: https://github.com/tverboon/swift-firmwarekit.git
     path: Sources/FirmwareKit
-    version: "0.7.0"
+    version: "0.8.0"
   FirmwareKitESP:
     git: https://github.com/tverboon/swift-firmwarekit.git
     path: Sources/FirmwareKitESP
-    version: "0.7.0"
+    version: "0.8.0"
 ```
 
 **`main/CMakeLists.txt`**
@@ -161,7 +174,8 @@ If the LED blinks, everything works. Then try the program at the top of this pag
 
 - **Start with `WorkQueue.start(with:)` and end with `WorkQueue.main.runForever()`.** All your closures run on the main task, one at a time, so they can share variables.
 - **Never wait on the main task.** Use `WorkQueue.main.after`, or `WorkQueue.background.async { } then: { }` for work that takes long.
-- **Web requests need the date**, to check the certificate of the server. Use `SystemClock` first.
+- **After a change in `sdkconfig.defaults`**, delete the file `sdkconfig` and build again.
+- **Encrypted web requests need the date**, to check the certificate of the server. Use `SystemClock` first.
 - **Bluetooth has no pairing.** Everyone nearby can read your values, and change them if you use `isWritable: true`.
 - **TCP has no encryption and no password.** Everyone on your network can connect to a `TCPListener` or a `MessageServer`.
 - **A name such as `lamp-3fa2.local`** comes from `LocalNetwork(name: "lamp")`. The code at the end is different for each board, so all your boards can have the same program.
@@ -172,7 +186,7 @@ If the LED blinks, everything works. Then try the program at the top of this pag
 `FirmwareKit` is a normal Swift package. An app can use the same `BluetoothValue` types as the board:
 
 ```swift
-.package(url: "https://github.com/tverboon/swift-firmwarekit.git", from: "0.7.0")
+.package(url: "https://github.com/tverboon/swift-firmwarekit.git", from: "0.8.0")
 ```
 
 An app can also connect to a `MessageServer`, with Apple's Network framework. Then use `ByteWriter` and `MessageReader` for the messages, and send `Heartbeat.bytes` every 10 seconds.
