@@ -9,6 +9,13 @@ public func check(_ result: esp_err_t, _ call: StaticString) {
   }
 }
 
+/// Starts the task that ESP-IDF uses for its events. Can be called more than once.
+func startEventLoop() {
+  let result = esp_event_loop_create_default()
+  // This error means that it runs already.
+  if result != ESP_ERR_INVALID_STATE { check(result, "esp_event_loop_create_default") }
+}
+
 /// Starts the flash storage (NVS) where Wi-Fi and Bluetooth keep radio calibration data.
 /// Can be called more than once.
 public func startStorage() {

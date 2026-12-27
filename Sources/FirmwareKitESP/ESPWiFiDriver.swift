@@ -9,7 +9,7 @@ public final class ESPWiFiDriver: WiFiDriver {
     WorkQueue.main.requireCurrent()
     startStorage()
     check(esp_netif_init(), "esp_netif_init")
-    check(esp_event_loop_create_default(), "esp_event_loop_create_default")
+    startEventLoop()
     esp_netif_create_default_wifi_sta()
     check(wifi_init_default(), "esp_wifi_init")
     // `connect` always sets the network, so ESP-IDF does not have to store the password.

@@ -17,7 +17,13 @@ swift_module(FirmwareKit
         Messages/MessageReader.swift
         Messages/MessageServer.swift
         Messages/SignOfLife.swift
+        Network/LocalDevice.swift
+        Network/LocalNetwork.swift
+        Network/LocalNetworkChange.swift
+        Network/LocalNetworkDriver.swift
+        Network/LocalServiceType.swift
         Network/NetworkAddress.swift
+        Network/NetworkName.swift
         Network/TCPClient.swift
         Network/TCPConnection.swift
         Network/TCPDriver.swift
@@ -36,6 +42,7 @@ swift_module(FirmwareKit
         Tasks/BackgroundQueue.swift
         Tasks/JobQueue.swift
         Tasks/Lock.swift
+        Tasks/MainInbox.swift
         Tasks/MainOnly.swift
         Tasks/MainQueue.swift
         Tasks/Protected.swift
