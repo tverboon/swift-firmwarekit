@@ -10,8 +10,15 @@ swift_module(FirmwareKit
         Bluetooth/BluetoothService.swift
         Bluetooth/BluetoothValue.swift
         Bluetooth/Characteristic.swift
-        Bluetooth/LittleEndian.swift
         Fail.swift
+        Packing/ByteReader.swift
+        Packing/ByteWriter.swift
+        Packing/LittleEndian.swift
+        Packing/Packable.swift
+        Packing/PackableCollections.swift
+        Packing/PackableEnum.swift
+        Packing/PackableNumbers.swift
+        Packing/UnpackError.swift
         Tasks/BackgroundQueue.swift
         Tasks/JobQueue.swift
         Tasks/Lock.swift

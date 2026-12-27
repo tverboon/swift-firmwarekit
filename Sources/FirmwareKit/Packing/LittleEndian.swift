@@ -1,4 +1,4 @@
-/// Numbers as bytes for Bluetooth, with the lowest byte first.
+/// Numbers as bytes, with the lowest byte first.
 extension FixedWidthInteger {
   /// All bytes of this number.
   public var littleEndianBytes: [UInt8] {
